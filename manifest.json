@@ -1,0 +1,32 @@
+{
+ "id": "./",
+ "name": "Asistente Toxic SIT",
+ "short_name": "ToxSIT",
+ "description": "Buscador del Manual de Infografías de Toxicología, productos y calculadora pediátrica",
+ "lang": "es",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f0f2f5",
+ "theme_color": "#00796b",
+ "icons": [
+  {
+   "src": "iconos/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "iconos/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "iconos/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
