@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#004d40">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../iconos/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../iconos/apple-touch-icon.png">
+<title>Web ToxSIT – Calculadora pediátrica</title>
+<style>
+:root{--p:#00796b;--pd:#004d40}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f6f9;margin:0;color:#222}
+header{background:var(--pd);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:1.25rem} header p{margin:2px 0 0;font-size:.8rem;color:#b2dfdb}
+main{max-width:980px;margin:0 auto;padding:16px}
+.peso{position:sticky;top:0;background:#fff;border:2px solid var(--p);border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.peso label{font-weight:bold} .peso input{width:130px;font-size:1.4rem;padding:6px 10px;border:2px solid #ccc;border-radius:8px}
+.peso input:focus{outline:none;border-color:var(--p)}
+#pesoUsado{font-size:.85rem;color:#555} #pesoAviso{font-size:.85rem;color:#c62828;font-weight:bold}
+.aviso{background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:9px 14px;font-size:.8rem;color:#5d4037;margin:12px 0;line-height:1.45}
+section{background:#fff;border-radius:10px;padding:14px 18px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{margin:0 0 8px;font-size:1.05rem;color:var(--pd)}
+h3{margin:14px 0 4px;font-size:.9rem;color:#455a64;border-bottom:1px solid #eee;padding-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{padding:6px 8px;border-bottom:1px solid #f0f0f0;text-align:left;vertical-align:top}
+th{font-size:.72rem;color:#777;text-transform:uppercase}
+td.r{text-align:right;font-weight:bold;white-space:nowrap}
+@media (max-width:600px){table{table-layout:fixed;overflow-wrap:break-word;hyphens:auto}td.r{white-space:normal}td,th{padding:5px 4px}main{padding:10px}}
+.conc{color:#777;font-size:.78rem}
+.nota{display:block;font-size:.74rem;color:#666;font-weight:normal}
+.warn{display:block;font-size:.74rem;color:#c62828;font-weight:bold}
+.tope{color:#e65100}
+.badge{display:inline-block;padding:4px 12px;border-radius:8px;font-weight:bold;color:#fff;background:#90a4ae}
+.n0{background:#2e7d32}.n1{background:#f9a825;color:#000}.n2{background:#e65100}.n3{background:#b71c1c}
+.row{display:flex;gap:10px;flex-wrap:wrap} .row label{font-size:.85rem;display:flex;flex-direction:column;gap:3px;flex:1;min-width:160px}
+.row input{padding:7px 10px;border:2px solid #ddd;border-radius:8px;font-size:1rem}
+.fuente{font-size:.72rem;color:#888;margin-top:6px}
+</style>
+</head>
+<body>
+<header><a href="../index.html" style="color:#b2dfdb;font-size:.85rem;text-decoration:none">← Volver al buscador</a><h1>Web ToxSIT – Calculadora pediátrica</h1><p>Carbón activado · Flúor · Fármacos VO — revisada contra fichas técnicas de CIMA (AEMPS), noviembre 2026</p></header>
+<main>
+<div class="peso"><label for="peso">Peso (kg)</label><input type="text" id="peso" inputmode="decimal" autocomplete="off" placeholder="ej. 12,5" autofocus aria-describedby="pesoUsado"><span id="pesoUsado" aria-live="polite"></span><span id="pesoAviso" aria-live="polite"></span></div>
+<div class="aviso"><b>Herramienta de apoyo, no sustituye al criterio clínico ni a la ficha técnica.</b> Cada volumen indica la frecuencia, si es por toma o por día, y se recorta a la dosis máxima de la ficha técnica (aparece en naranja «máx.»). Los fármacos con dosis fija por edad se muestran por tramos de edad. Volúmenes redondeados a 0,1 ml (0,05 ml por debajo de 1 ml).</div>
+
+<section><h2>Carbón activado <span class="conc">125 mg/ml (Carbón Ultra Adsorbente Lainco)</span></h2>
+<table><tr><th>Pauta</th><th style="text-align:right">Volumen</th></tr>
+<tr><td>Niños: 1 g/kg (8 ml/kg), dosis única<span class="nota">Máximo 50 g = 400 ml</span></td><td class="r" id="ca" aria-live="polite">–</td></tr>
+<tr><td>Menores de 1 año: 0,5 g/kg (4 ml/kg)<span class="nota">Límite inferior de 0,5–1 g/kg; se muestra hasta 10 kg (orientativo, decidir por edad)</span></td><td class="r" id="cal" aria-live="polite">–</td></tr></table>
+<div class="fuente">Fuente: ficha técnica CIMA nº 61645; tramo de menores de 1 año: Chyka PA et al., Clin Toxicol 2005;43:61-87 [no verificado en esta revisión].</div></section>
+
+<section><h2>Flúor (fluoruro elemental)</h2>
+<div class="row"><label>Cantidad ingerida (ml de colutorio o g de pasta)<input type="text" id="mlf" inputmode="decimal" autocomplete="off"></label>
+<label>ppm de flúor del producto (ion fluoruro)<input type="text" id="ppm" inputmode="decimal" autocomplete="off"></label></div>
+<p>Dosis: <span class="badge" id="fl" aria-live="polite">–</span></p><div id="flt" aria-live="polite"></div>
+<div class="fuente">mg de F = cantidad × ppm ÷ 1000. Las ppm del envase deben ser de ion fluoruro (el fluoruro sódico tiene un 45 % de flúor). Orientación: Manual de Infografías de Toxicología, Unidad 43 (43.4 Pronóstico y destino). El carbón activado no adsorbe fluoruro.</div></section>
+
+<section><h2>Fármacos vía oral</h2><div id="farm"></div>
+<div class="fuente">Retirados de la versión anterior: Romilar 2 mg/ml y Josamina 250 mg/5 ml (no figuran comercializados en CIMA) y ondansetrón 2 mg/ml (es la solución inyectable; no hay forma oral líquida en CIMA).</div></section>
+</main>
+<script>
+// Tipo "kg": dosis por peso. mgkg = mg/kg por toma (o por día si porDia). conc = mg/ml.
+// maxToma / maxDia en mg. adulto = peso (kg) a partir del cual se usa la pauta de adulto.
+// Tipo "edad": dosis fija por tramos de edad (texto de la ficha técnica).
+const G=[
+["Antitérmicos / analgésicos",[
+ {n:"Ibuprofeno 2 % (Dalsy 20 mg/ml)",conc:20,mgkg:7.5,frec:"cada 8 h",maxToma:400,maxDia:1200,minKg:5,adulto:40,min:"≥ 3 meses y ≥ 5 kg",ft:"59166"},
+ {n:"Ibuprofeno 4 % (Dalsy 40 mg/ml)",conc:40,mgkg:7.5,frec:"cada 8 h",maxToma:400,maxDia:1200,minKg:5,adulto:40,min:"≥ 3 meses y ≥ 5 kg",ft:"69726"},
+ {n:"Paracetamol gotas (Apiretal 100 mg/ml)",conc:100,mgkg:15,frec:"cada 6 h (o 10 mg/kg cada 4 h)",maxDia:3000,minKg:3,maxKg:32,adultoTxt:"> 32 kg: otra presentación",min:"presentación para 3–32 kg",ft:"49302"}]],
+["Antihistamínicos",[
+ {n:"Atarax jarabe 2 mg/ml",conc:2,mgkg:1.75,porDia:true,frec:"al día, en varias tomas",maxDia:100,min:"≥ 12 meses",ft:"26269"},
+ {t:"edad",n:"Polaramine jarabe 0,4 mg/ml",txt:"2–6 años: 1,25 ml · 6–12 años: 2,5 ml · ≥ 12 años: 5 ml — cada 6–8 h",warn:"< 2 años: no establecido; contraindicado en recién nacidos y prematuros",ft:"32801"},
+ {t:"edad",n:"Loratadina 1 mg/ml",txt:"≤ 30 kg: 5 ml · > 30 kg: 10 ml — una vez al día",warn:"< 2 años: no se ha establecido",ft:"64243",kg:[30,5,10]},
+ {t:"edad",n:"Desloratadina (Aerius 0,5 mg/ml)",txt:"1–5 años: 2,5 ml · 6–11 años: 5 ml · ≥ 12 años: 10 ml — una vez al día",warn:"< 1 año: no recomendado",ft:"00160065"},
+ {t:"edad",n:"Cetirizina 1 mg/ml",txt:"2–6 años: 2,5 ml cada 12 h · 6–12 años: 5 ml cada 12 h · ≥ 12 años: 10 ml una vez al día",warn:"¡Ojo! Existen gotas de 10 mg/ml (10 veces más concentradas)",ft:"67271"}]],
+["Antibióticos",[
+ {n:"Amoxicilina 250 mg/5 ml (50 mg/ml)",conc:50,mgkg:20,frec:"cada 8 h (60 mg/kg/día)",adulto:40,ft:"63354"},
+ {n:"Augmentine 100/12,5 mg/ml",conc:100,mgkg:20,frec:"cada 8 h (60 mg/kg/día de amoxicilina)",maxDia:3000,adulto:40,ft:"59051"},
+ {n:"Zinnat 250 mg/5 ml (50 mg/ml) — faringoamigdalitis, sinusitis",conc:50,mgkg:10,frec:"cada 12 h",maxToma:250,adulto:40,adultoTxt:"≥ 40 kg: pauta de adulto (250 mg/12 h; ver FT)",min:"≥ 3 meses",ft:"62806"},
+ {n:"Zinnat 250 mg/5 ml (50 mg/ml) — otitis, cistitis, pielonefritis, piel",conc:50,mgkg:15,frec:"cada 12 h",maxToma:250,adulto:40,adultoTxt:"≥ 40 kg: pauta de adulto (otitis 500 mg/12 h; resto 250 mg/12 h; ver FT)",min:"≥ 3 meses",ft:"62806"},
+ {n:"Cefixima (Denvar 100 mg/5 ml = 20 mg/ml)",conc:20,mgkg:8,porDia:true,frec:"al día, en 1 toma (o 2 tomas de la mitad)",maxDia:400,maxKg:37.5,adultoTxt:"> 37,5 kg: 20 ml/día (400 mg)",min:"≥ 6 meses",ft:"59733"},
+ {n:"Claritromicina 125 mg/5 ml (25 mg/ml)",conc:25,mgkg:7.5,frec:"cada 12 h (15 mg/kg/día)",maxToma:250,min:"≥ 6 meses",nota:"Es la única suspensión comercializada en CIMA; con una de 50 mg/ml el volumen sería la mitad",ft:"66388"},
+ {n:"Azitromicina 200 mg/5 ml (40 mg/ml)",conc:40,mgkg:10,porDia:true,frec:"al día, 1 toma, 3 días (sinusitis, neumonía, piel, otitis; en faringoamigdalitis estreptocócica la FT da otra pauta)",maxDia:500,adulto:45,min:"≥ 6 meses",ft:"65549"}]],
+["Respiratorio",[
+ {t:"edad",n:"Ventolin jarabe 2 mg/5 ml (0,4 mg/ml)",txt:"2–6 años: 2,5–5 ml · 6–12 años: 5 ml · > 12 años: 5–10 ml — 3 o 4 veces al día",warn:"< 2 años: sin indicación en la FT. < 3 años: no más de 1 semana. (El factor 0,03 ml/kg de la versión anterior es de la solución para nebulizar 5 mg/ml, no del jarabe)",ft:"53932"},
+ {n:"Estilsona 7 mg/ml (prednisolona)",conc:7,mgkg:2,porDia:true,frec:"al día (rango 1–2), en 1–2 tomas",maxDia:40,nota:"Máx. 40 mg/día durante 3 días: pauta de asma aguda de 1 mes a 11 años (la FT lo expresa como «6 ml»; 40 mg son 5,7 ml)",ft:"47546"}]],
+["Antieméticos",[
+ {t:"edad",n:"Ondansetrón (bucodispersable o comprimido)",txt:"8–15 kg: 2 mg · 15–30 kg: 4 mg · > 30 kg: 8 mg — dosis única",warn:"Sin forma oral líquida comercializada. Pauta por peso de Freedman SB et al., N Engl J Med 2006;354:1698-705 [no verificado en esta revisión]",ft:""},
+ {t:"edad",n:"Motilium 1 mg/ml (domperidona)",txt:"Solo ≥ 12 años y ≥ 35 kg: 10 ml hasta 3 veces al día (máx. 30 ml/día)",warn:"No usar en < 12 años ni en < 35 kg",ft:"55411"}]],
+["Laxantes",[
+ {t:"edad",n:"Duphalac 667 mg/ml (lactulosa)",txt:"< 1 año: hasta 5 ml/día · 1–6 años: 5–10 ml/día · 7–14 años: 15 ml/día (mantenimiento 10–15) · adultos: 15–45 ml/día",warn:"",ft:"46197"},
+ {t:"edad",n:"Hodernal 800 mg/ml (parafina líquida)",txt:"6–12 años: 5 ml una vez al día (máx. 10 ml/día) · > 12 años: 15 ml/día (máx. 30 ml/día)",warn:"Contraindicado en < 6 años (riesgo de aspiración)",ft:"33581"}]],
+["Antitusivos",[
+ {t:"edad",n:"Toseína 2 mg/ml (codeína)",txt:"12–18 años: 5–10 ml cada ≥ 6 h, máx. 4 tomas/día y 3 días",warn:"Contraindicada en < 12 años",ft:"32357"},
+ {t:"edad",n:"Flutox 3,54 mg/ml (cloperastina)",txt:"2–4 años: 2 ml · 5–6 años: 3 ml · 7–12 años: 5 ml — 2 veces al día · > 12 años: 10 ml 3 veces al día · duración máx. 7 días",warn:"Contraindicado en < 2 años",ft:"57849"}]]
+];
+const num=s=>{s=String(s).trim().replace(',','.');return s===''||!/^-?\d*\.?\d+$/.test(s)?NaN:parseFloat(s);};
+const fmt=(x,d)=>x.toFixed(d).replace('.',',');
+const redondea=ml=>ml<1?Math.round(ml*20)/20:Math.round(ml*10)/10;
+const fml=ml=>{const r=redondea(ml);return fmt(r,r<1?2:1);};
+const ftLink=ft=>ft?` <a class="conc" href="https://cima.aemps.es/cima/dochtml/ft/${ft}/FT_${ft}.html" target="_blank">FT ${ft}</a>`:'';
+const cont=document.getElementById('farm');let html='';
+G.forEach(([grp,ds],gi)=>{html+=`<h3>${grp}</h3><table><tr><th>Fármaco</th><th>Pauta</th><th style="text-align:right">Volumen</th></tr>`;
+ ds.forEach((d,i)=>{const id=`f${gi}_${i}`;
+  if(d.t==='edad'){html+=`<tr><td><b>${d.n}</b>${ftLink(d.ft)}</td><td>${d.txt}${d.warn?`<span class="warn">${d.warn}</span>`:''}</td><td class="r" id="${id}">${d.kg?'–':'según edad'}</td></tr>`;}
+  else{const lim=[d.maxToma?`máx. ${d.maxToma} mg/toma`:'',d.maxDia?`máx. ${d.maxDia} mg/día`:'',d.adultoTxt?d.adultoTxt:d.adulto?`≥ ${d.adulto} kg: pauta de adulto`:''].filter(Boolean).join(' · ');
+   html+=`<tr><td><b>${d.n}</b>${ftLink(d.ft)}</td><td>${fmt(d.mgkg,d.mgkg%1?(d.mgkg*100%10?2:1):0)} mg/kg ${d.porDia?'':'por toma, '}${d.frec}<span class="nota">${lim}</span>${d.min?`<span class="warn">Edad/peso: ${d.min}</span>`:''}${d.nota?`<span class="warn">${d.nota}</span>`:''}</td><td class="r" id="${id}" aria-live="polite">–</td></tr>`;}
+ });html+='</table>';});
+cont.innerHTML=html;
+
+function calc(){
+ const p=num(document.getElementById('peso').value);
+ const ok=p>=0.5&&p<=150;
+ document.getElementById('pesoUsado').textContent=ok?`Peso usado: ${String(+p.toFixed(2)).replace('.',',')} kg`:'';
+ document.getElementById('pesoAviso').textContent=document.getElementById('peso').value.trim()&&!ok?'Peso no válido (0,5–150 kg)':'';
+ // Carbón
+ const ca=document.getElementById('ca'),cal=document.getElementById('cal');
+ if(!ok){ca.textContent=cal.textContent='–';}
+ else{const v=p*8;ca.innerHTML=v>=400?'400 ml <span class="tope">máx.</span>':fml(v)+' ml';cal.textContent=p>10?'–':fml(p*4)+' ml';}
+ // Fármacos
+ G.forEach(([g,ds],gi)=>ds.forEach((d,i)=>{const td=document.getElementById(`f${gi}_${i}`);
+  if(d.t==='edad'){if(d.kg)td.textContent=!ok?'–':(p<=d.kg[0]?d.kg[1]:d.kg[2])+' ml/día (solo si ≥ 2 años)';return;}
+  if(!ok){td.textContent='–';return;}
+  if(d.minKg&&p<d.minKg){td.textContent='no recomendado (< '+d.minKg+' kg)';return;}
+  if((d.adulto&&p>=d.adulto)||(d.maxKg&&p>d.maxKg)){td.textContent=d.adultoTxt||'pauta de adulto';return;}
+  let mg=p*d.mgkg,tope=false;
+  if(d.maxToma&&!d.porDia&&mg>d.maxToma){mg=d.maxToma;tope=true;}
+  if(d.maxDia){const tomas=d.porDia?1:(d.frec.includes('8 h')?3:d.frec.includes('6 h')?4:d.frec.includes('12 h')?2:1);
+   if(mg*tomas>d.maxDia){mg=d.maxDia/tomas;tope=true;}}
+  td.innerHTML=fml(mg/d.conc)+' ml'+(d.porDia?'/día':'/toma')+`<span class="nota">${Math.round(mg)} mg${d.porDia?'/día':'/toma'}</span>`+(tope?' <span class="tope">máx.</span>':'');
+ }));
+ flu();
+}
+function flu(){
+ const p=num(document.getElementById('peso').value),ml=num(document.getElementById('mlf').value),ppm=num(document.getElementById('ppm').value);
+ const b=document.getElementById('fl'),t=document.getElementById('flt');b.className='badge';
+ if(!(p>=0.5&&p<=150)||!(ml>=0)||!(ppm>=0)){b.textContent='–';t.innerHTML='';return;}
+ const d=Math.round(ml*ppm/1000/p*100)/100;b.textContent=fmt(d,2)+' mg/kg';
+ let n,txt;
+ if(d<3){n=0;txt='&lt; 3 mg/kg: domicilio con calcio oral (lácteo) e instrucciones; reconsultar si parestesias o tetania.';}
+ else if(d<=5){n=1;txt='3–5 mg/kg: valoración presencial y observación 4–6 h; calcio oral, antieméticos, calcemia si hay síntomas.';}
+ else if(d<8){n=2;txt='&gt; 5 mg/kg: ingreso con monitorización ECG y calcemia iónica seriada; gluconato cálcico IV a demanda; vigilar potasio.';}
+ else{n=3;txt='≥ 8 mg/kg (tramo 8–15 mg/kg del manual): unidad de críticos; riesgo de arritmia ventricular y parada; hemodiálisis si fracaso renal.';}
+ b.classList.add('n'+n);t.innerHTML=txt;
+}
+['peso','mlf','ppm'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body></html>
