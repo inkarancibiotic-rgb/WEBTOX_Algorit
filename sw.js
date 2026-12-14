@@ -2,9 +2,10 @@
 // Al cambiar index.html, terminos_extra.js o la calculadora, sube VERSION para que los usuarios reciban la nueva.
 // Los PDF y fichas se guardan en una caché aparte (DOCS) que NO se borra al subir VERSION.
 // Si sustituyes un PDF por otro con el mismo nombre, cambia también DOCS (p. ej. 'toxsit-docs-2').
-const VERSION = 'toxsit-v1';
+// v2: las fichas 01_PROD_LIMP se han rehecho con el mismo nombre; al activarse esta versión se borran solo esas copias antiguas de DOCS (el manual guardado no se toca).
+const VERSION = 'toxsit-v2';
 const DOCS = 'toxsit-docs-1';
-const BASICOS = ['./index.html', './terminos_extra.js', './manifest.json',
+const BASICOS = ['./index.html', './terminos_extra.js', './fichas_prod_limp.js', './manifest.json',
   './04_ARCHIVOSWEB/V08_01_Web_Cal_Pediatria.html',
   './iconos/icon-192.png', './iconos/icon-512.png', './iconos/icon-maskable-512.png', './iconos/apple-touch-icon.png'];
 const INICIO = new URL('./index.html', self.registration.scope).href;
@@ -13,6 +14,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('toxsit-') && k !== VERSION && k !== DOCS).map(k => caches.delete(k))))
+    .then(() => caches.open(DOCS)).then(c => c.keys().then(rs => Promise.all(rs.filter(r => r.url.includes('/01_PROD_LIMP/')).map(r => c.delete(r)))))
     .then(() => self.clients.claim()));
 });
 const guarda = (cache, req, res) => { if (res.status === 200) cache.put(req, res.clone()).catch(() => {}); };

@@ -199,6 +199,7 @@
         </main>
 
     <script src="./terminos_extra.js"></script>
+    <script src="./fichas_prod_limp.js"></script>
     <script>
         // 1. Base de Datos Completa (Toda tu lista original integrada)
         const baseConocimiento = [
@@ -1912,13 +1913,20 @@ const textoUnidades = {"1": "unidad 1 valoracion inicial del intoxicado. diagnos
         }
 
         // Base unificada: lista original + 50 temas del manual
-        const todo = baseConocimiento.concat(manualTox).map(it => {
+        // Fichas de productos de limpieza (01_PROD_LIMP): palabras clave y resumen propios de cada ficha (fichas_prod_limp.js).
+        // Si una ficha todavía no está publicada (no figura en ese archivo), se oculta para no dar un enlace roto.
+        const fichasPL = {};
+        (typeof FICHAS_PROD_LIMP !== 'undefined' ? FICHAS_PROD_LIMP : []).forEach(f => { fichasPL['./' + f.archivo] = f; });
+        const baseVisible = baseConocimiento.filter(it => !/^\.\/01_PROD_LIMP\//.test(it.enlace) || fichasPL[it.enlace]);
+        const todo = baseVisible.concat(manualTox).map(it => {
+            const _f0 = fichasPL[it.enlace];
+            if (_f0) { it = { ...it, palabras_clave: _f0.palabras_clave, fres: _f0.resumen, fcod: _f0.codigo }; }
             const _k = (it.palabras_clave || []).map(norm);
             const _x = (typeof terminosExtra !== 'undefined' && it.unidad ? (terminosExtra[it.unidad] || []) : []).map(norm);
             const _n = norm(it.nombre);
             return { ...it, _n, _k, _x, _kx: _k.concat(_x), _f: tokensDe(it.nombre).join(' '),
                 _w: Array.from(new Set((_n + ' ' + _k.join(' ') + ' ' + _x.join(' ')).split(/[^a-z0-9]+/).filter(w => w.length >= 4))),
-                _t: it.unidad ? (textoUnidades[it.unidad] || '').replace(/z/g, 'c') : '' };
+                _t: it.unidad ? (textoUnidades[it.unidad] || '').replace(/z/g, 'c') : (it.fres ? norm(it.fres) : '') };
         });
 
         let fuerteTok = false;   // la palabra coincide con el nombre o una palabra clave/término
@@ -1985,7 +1993,7 @@ const textoUnidades = {"1": "unidad 1 valoracion inicial del intoxicado. diagnos
                 parcial = pun.length > 0;
             }
             const manual = pun.filter(x => x.it.unidad).slice(0, 6);
-            const base = pun.filter(x => !x.it.unidad).slice(0, 4);
+            const base = pun.filter(x => !x.it.unidad).slice(0, 6);
             if (!manual.length && !base.length) {
                 resultsBox.innerHTML = '<div class="hint">No he encontrado documentos para esa búsqueda. Prueba con otra palabra clave o revisa la ortografía.</div>';
                 return;
@@ -2014,7 +2022,7 @@ const textoUnidades = {"1": "unidad 1 valoracion inicial del intoxicado. diagnos
                         <a class="open-btn" href="${url(it.enlace)}" target="_blank">Abrir tema (PDF)</a>`;
                 } else {
                     card.className = 'result-card simple';
-                    card.innerHTML = `<div><h3>${esc(it.nombre)}</h3><span class="badge">${esc(it.tipo)}</span></div>
+                    card.innerHTML = `<div><h3>${esc(it.nombre)}</h3><span class="badge">${esc(it.tipo)}</span>${it.fres ? '<p>' + esc(it.fres) + '</p>' : ''}</div>
                         <a class="open-btn" href="${/^https?:/.test(it.enlace) ? esc(it.enlace) : url(it.enlace)}" target="_blank">Abrir</a>`;
                 }
                 resultsBox.appendChild(card);
